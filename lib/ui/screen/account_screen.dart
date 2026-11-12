@@ -126,7 +126,7 @@ class _AccountScreenState extends State<AccountScreen> {
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(18),
                                 child: Image.asset(
-                                  'lib/images/launcher_round.webp',
+                                  'lib/assets/images/launcher_round_transparent.webp',
                                   width: 100,
                                 ),
                               ),
