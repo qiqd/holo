@@ -195,6 +195,9 @@ class _PlayerScreenState extends State<PlayerScreen>
         _playUrl = newUrl;
         final newController = VideoPlayerController.networkUrl(
           Uri.parse(newUrl),
+          videoPlayerOptions: VideoPlayerOptions(
+            backBufferDurationMs: 300 * 1000,
+          ),
           httpHeaders: widget.httpHeaders,
         );
         await newController.initialize();
