@@ -1325,6 +1325,7 @@ class _PlayerScreenState extends State<PlayerScreen>
     // SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle());
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _tabController.dispose();
+    _playerNotifier.value?.pause();
     _playerNotifier.value?.dispose();
     _pausableTimer?.cancel();
     super.dispose();
