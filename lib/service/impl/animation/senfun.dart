@@ -21,7 +21,7 @@ class Senfun extends CommonSourceService {
 
   @override
   String getName() {
-    return "Senfun(ad)";
+    return "Senfun";
   }
 
   Senfun() : super(rule: Rule());

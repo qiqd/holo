@@ -114,17 +114,19 @@ class _PlayerScreenState extends State<PlayerScreen>
   String _danmakuKeyword = '';
   PausableTimer? _pausableTimer;
   final ValueNotifier<bool> _isPlaying = ValueNotifier<bool>(false);
+  bool _isDisposed = false;
+  int _fetchVideoToken = 0;
 
   Future<void> _fetchMediaEpisode() async {
     _isLoading = true;
     try {
-      final res = await _source.fetchDetail(
-        _mediaId,
-        (e) => setState(() {
+      final res = await _source.fetchDetail(_mediaId, (e) {
+        if (_isDisposed) return;
+        setState(() {
           _logger.e("fetchDetail1 error: $e");
           _msg = e.toString();
-        }),
-      );
+        });
+      });
 
       if (mounted) {
         setState(() {
@@ -133,9 +135,11 @@ class _PlayerScreenState extends State<PlayerScreen>
       }
     } catch (e) {
       _logger.e("fetchDetail2 error: $e");
-      setState(() {
-        _msg = e.toString();
-      });
+      if (!_isDisposed) {
+        setState(() {
+          _msg = e.toString();
+        });
+      }
     } finally {
       _isLoading = false;
     }
@@ -146,6 +150,7 @@ class _PlayerScreenState extends State<PlayerScreen>
     bool loadDanmaku = true,
     void Function(String e)? onComplete,
   }) async {
+    final token = ++_fetchVideoToken;
     safeSetStateWrapper(() {
       _msg = "";
       _isLoading = true;
@@ -165,7 +170,6 @@ class _PlayerScreenState extends State<PlayerScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(e),
-                  showCloseIcon: true,
                   duration: const Duration(seconds: 2),
                 ),
               );
@@ -192,6 +196,9 @@ class _PlayerScreenState extends State<PlayerScreen>
           });
           return;
         }
+        if (_isDisposed || token != _fetchVideoToken) {
+          return;
+        }
         _playUrl = newUrl;
         final newController = VideoPlayerController.networkUrl(
           Uri.parse(newUrl),
@@ -202,6 +209,10 @@ class _PlayerScreenState extends State<PlayerScreen>
         );
         await newController.initialize();
 
+        if (_isDisposed || token != _fetchVideoToken) {
+          newController.dispose();
+          return;
+        }
         _playerNotifier.value = newController;
         safeSetStateWrapper(() {
           _msg = '';
@@ -214,14 +225,18 @@ class _PlayerScreenState extends State<PlayerScreen>
       }
     } catch (e) {
       _logger.e("fetchPlayUrl error: $e");
-      safeSetStateWrapper(() {
-        _msg = "player.playback_error".tr();
-        onComplete?.call(_msg);
-      });
+      if (!_isDisposed) {
+        safeSetStateWrapper(() {
+          _msg = "player.playback_error".tr();
+          onComplete?.call(_msg);
+        });
+      }
     } finally {
-      safeSetStateWrapper(() {
-        _isLoading = false;
-      });
+      if (!_isDisposed) {
+        safeSetStateWrapper(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -411,11 +426,13 @@ class _PlayerScreenState extends State<PlayerScreen>
         }
       },
     );
-    safeSetStateWrapper(() {
-      _isDanmakuLoading = false;
-      _dammaku = danmu;
-      onComplete?.call("player.danmaku_loaded".tr());
-    });
+    if (!hasError) {
+      safeSetStateWrapper(() {
+        _isDanmakuLoading = false;
+        _dammaku = danmu;
+        onComplete?.call("player.danmaku_loaded".tr());
+      });
+    }
   }
 
   Future<void> _onDanmakuSourceChange(LogVarEpisode e) async {
@@ -430,11 +447,7 @@ class _PlayerScreenState extends State<PlayerScreen>
       keyword: _danmakuKeyword.isEmpty ? _nameCn : _danmakuKeyword,
       onComplete: (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e),
-            showCloseIcon: true,
-            duration: const Duration(seconds: 2),
-          ),
+          SnackBar(content: Text(e), duration: const Duration(seconds: 2)),
         );
       },
     );
@@ -881,7 +894,7 @@ class _PlayerScreenState extends State<PlayerScreen>
           ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.symmetric(horizontal: 8).copyWith(bottom: 8),
               child: SafeArea(
                 top: false,
                 right: false,
@@ -1309,6 +1322,8 @@ class _PlayerScreenState extends State<PlayerScreen>
 
   @override
   void dispose() {
+    _isDisposed = true;
+    _fetchVideoToken++;
     if (!(Platform.isAndroid || Platform.isIOS)) {
       PackageInfo.fromPlatform().then((info) {
         windowManager.setTitle(info.appName);

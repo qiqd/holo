@@ -55,3 +55,4 @@ key.properties
 /build-log/*
 .trae/
 /html/
+.playwright-mcp/

@@ -47,6 +47,7 @@ class Rule {
 
   /// 是否完整搜索URL，如果为true，在发送请求前会自动添加基础URL， 默认值为false
   @HiveField(9)
+  @Deprecated("废弃字段,编写规则时忽略")
   bool fullSearchUrl;
 
   /// 请求超时时间，单位秒，默认值为10
@@ -95,6 +96,7 @@ class Rule {
 
   /// 是否完整项目详情URL，如果为true，在发送请求前会自动添加基础URL， 默认值为false
   @HiveField(21)
+  @Deprecated("废弃字段,编写规则时忽略")
   bool fullDetailUrl;
 
   /// 项目详情中播放路线选择器
@@ -127,6 +129,7 @@ class Rule {
 
   /// 是否完整播放页URL，如果为true，在发送请求前会自动添加基础URL， 默认值为false
   @HiveField(29)
+  @Deprecated("废弃字段,编写规则时忽略")
   bool fullPlayerUrl;
 
   /// 播放页中视频元素选择器
@@ -250,8 +253,8 @@ class Rule {
     try {
       return utf8.decode(base64Decode(searchScript!));
     } catch (e) {
-      // 如果不是Base64编码，直接返回原值（兼容旧数据）
-      return searchScript;
+      // 如果不是Base64编码， 则返回null
+      return null;
     }
   }
 
@@ -261,8 +264,8 @@ class Rule {
     try {
       return utf8.decode(base64Decode(detailScript!));
     } catch (e) {
-      // 如果不是Base64编码，直接返回原值（兼容旧数据）
-      return detailScript;
+      // 如果不是Base64编码， 则返回null
+      return null;
     }
   }
 
@@ -272,8 +275,8 @@ class Rule {
     try {
       return utf8.decode(base64Decode(playerScript!));
     } catch (e) {
-      // 如果不是Base64编码，直接返回原值（兼容旧数据）
-      return playerScript;
+      // 如果不是Base64编码， 则返回null
+      return null;
     }
   }
 

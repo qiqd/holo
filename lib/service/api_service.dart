@@ -1,6 +1,12 @@
 import 'package:holo/service/common_source_service.dart';
+import 'package:holo/service/impl/animation/dongmangongheguo.dart';
+import 'package:holo/service/impl/animation/heimayi.dart';
+import 'package:holo/service/impl/animation/meiguotv.dart';
 import 'package:holo/service/impl/animation/senfun.dart';
 import 'package:holo/service/impl/animation/sorane.dart';
+import 'package:holo/service/impl/animation/weibotu.dart';
+import 'package:holo/service/impl/animation/wumingyingshi.dart';
+import 'package:holo/service/impl/animation/yi88tv.dart';
 import 'package:holo/service/impl/meta/anime_trace.dart';
 import 'package:holo/service/impl/meta/bangumi.dart';
 import 'package:holo/service/impl/meta/log_var.dart';
@@ -30,7 +36,16 @@ class ApiService {
     // 清空现有源
     _sources.clear();
     // 添加内置动画源
-    _sources.addAll([Sorane(), Senfun()]);
+    _sources.addAll([
+      // Sorane(),
+      Senfun(),
+      MeiGuoTV(),
+      HeiMaYi(),
+      DongManGongHeGuo(),
+      // WuMingYingShi(),
+      // Yi88Tv(),
+      // WeiBoTu(),
+    ]);
     // 获取用户规则
     var ruleList = HiveUtil.getRules();
     // 构建启用的规则源
