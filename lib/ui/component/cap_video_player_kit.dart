@@ -276,7 +276,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
         massiveMode: widget.danmakuSetting.massiveMode,
       ),
     );
-    _danmuTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+    _danmuTimer = Timer.periodic(Duration(milliseconds: 100), (timer) {
       //请求焦点,以便键盘事件生效
       if (widget.enableAutoFocus &&
           (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {

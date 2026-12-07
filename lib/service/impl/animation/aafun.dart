@@ -9,6 +9,7 @@ import 'package:holo/entity/media.dart';
 import 'package:holo/service/source_service.dart';
 import 'package:holo/util/http_util.dart';
 
+@Deprecated("Aafun 已废弃")
 class AAfun implements SourceService {
   @override
   int delay = 9999;

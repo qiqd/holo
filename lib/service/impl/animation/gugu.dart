@@ -11,7 +11,7 @@ class Gugu extends CommonSourceService {
     : super(
         rule: Rule(
           name: "Gugu",
-          baseUrl: "https://www.gugu3.com",
+          baseUrl: "https://gugu.fan",
           logoUrl:
               "https://www.gugu3.com/upload/site/20230512-1/8d3bab2eb1440259baad5079c0a28071.png",
           useWebView: false,

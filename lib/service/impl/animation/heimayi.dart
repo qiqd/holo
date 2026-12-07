@@ -1,13 +1,9 @@
-import 'package:holo/entity/media.dart';
 import 'package:holo/entity/rule.dart';
 import 'package:holo/service/impl/animation/maccms_cloud_player.dart';
-import 'package:holo/util/http_util.dart';
-import 'package:holo/util/logger_util.dart';
-import 'package:html/parser.dart';
 
 /// 黑蚂蚁影院 动画源服务
 /// MacCMS 站点，播放器使用 lfmpbr 云播放器
-/// 搜索页会混入"相关推荐"结果，需按关键词过滤
+/// 搜索页会混入"相关推荐"结果，需按关键词过滤，过滤逻辑由 searchScript 在页面内完成
 class HeiMaYi extends MaccmsCloudPlayerSource {
   HeiMaYi()
     : super(
@@ -15,7 +11,9 @@ class HeiMaYi extends MaccmsCloudPlayerSource {
           name: "黑蚂蚁影院",
           baseUrl: "https://www.91mayitv.com",
           logoUrl: "https://www.91mayitv.com/favicon.ico",
-          useWebView: false,
+          useWebView: true,
+          useJsScript: true,
+          isPureJs: false,
           searchUrl: "/vodsearch/-------------/?wd={keyword}",
           fullSearchUrl: false,
           searchRequestMethod: RequestMethod.get,
@@ -31,60 +29,35 @@ class HeiMaYi extends MaccmsCloudPlayerSource {
           lineSelector: "ul.stui-content__playlist",
           episodeSelector: "li>a",
           episodeReverse: false,
+          searchScript: _searchScript,
         ),
       );
 
   @override
   String get playerHost => "https://m3u8.lfmpbr.com:8443";
 
-  /// 覆写搜索：过滤掉非关键词命中的"相关推荐"条目
-  @override
-  Future<List<Media>> fetchSearch(
-    String keyword,
-    int page,
-    int size,
-    void Function(String) exceptionHandler, {
-    Duration timeout = const Duration(seconds: 60),
-  }) async {
-    try {
-      final searchUrl =
-          '${getBaseUrl()}'
-          '/vodsearch/-------------/?wd=${Uri.encodeComponent(keyword)}';
-      final res = await HttpUtil.createDio().get<String>(searchUrl);
-      final html = res.data;
-      if (html == null || html.isEmpty) return [];
-
-      final doc = parse(html);
-      final items = doc.querySelectorAll("ul.stui-vodlist__media li");
-
-      return items
-          .map((e) {
-            final id = e.querySelector("h3.title>a")?.attributes['href'] ?? '';
-            final title = e.querySelector("h3.title>a")?.text ?? '';
-            if (id.isEmpty || title.isEmpty) return null;
-            if (!title.contains(keyword)) return null;
-
-            var imgUrl =
-                e.querySelector("a.v-thumb")?.attributes['data-original'] ?? '';
-            imgUrl = imgUrl.isEmpty
-                ? (e.querySelector("a.v-thumb")?.attributes['src'] ?? '')
-                : imgUrl;
-            imgUrl = imgUrl.contains('http') ? imgUrl : getBaseUrl() + imgUrl;
-
-            final genre = e.querySelector("p")?.text.trim() ?? '';
-            return Media(
-              id: id,
-              title: title.trim(),
-              coverUrl: imgUrl,
-              type: genre.isEmpty ? null : genre,
-            );
-          })
-          .whereType<Media>()
-          .toList();
-    } catch (e) {
-      LoggerUtil.logger.e('HeiMaYi fetchSearch error: $e');
-      exceptionHandler(e.toString());
-      return [];
-    }
+  /// 搜索脚本：读取当前搜索页 DOM，过滤掉不含关键词的"相关推荐"条目
+  static final String _searchScript = Rule.encodeScript('''
+(function () {
+  var base = location.origin;
+  var keyword = "{keyword}";
+  var items = document.querySelectorAll("ul.stui-vodlist__media li");
+  var list = [];
+  for (var i = 0; i < items.length; i++) {
+    var e = items[i];
+    var a = e.querySelector("h3.title>a");
+    var href = a ? a.getAttribute("href") || "" : "";
+    var title = a ? (a.textContent || "").trim() : "";
+    if (!href || !title) continue;
+    if (keyword && title.indexOf(keyword) < 0) continue;
+    var thumb = e.querySelector("a.v-thumb");
+    var img = thumb ? (thumb.getAttribute("data-original") || thumb.getAttribute("src") || "") : "";
+    if (img && img.indexOf("http") !== 0) img = base + img;
+    var p = e.querySelector("p");
+    var genre = p ? (p.textContent || "").trim() : "";
+    list.push({ id: href, title: title, coverUrl: img, type: genre || null });
   }
+  return JSON.stringify(list);
+})();
+''');
 }
