@@ -2,6 +2,7 @@ import 'package:holo/service/common_source_service.dart';
 import 'package:holo/service/impl/animation/dongmangongheguo.dart';
 import 'package:holo/service/impl/animation/heimayi.dart';
 import 'package:holo/service/impl/animation/meiguotv.dart';
+import 'package:holo/service/impl/animation/mifun.dart';
 import 'package:holo/service/impl/animation/senfun.dart';
 import 'package:holo/service/impl/meta/anime_trace.dart';
 import 'package:holo/service/impl/meta/bangumi.dart';
@@ -38,6 +39,7 @@ class ApiService {
       MeiGuoTV(),
       HeiMaYi(),
       DongManGongHeGuo(),
+      Mifun(),
       // WuMingYingShi(),
       // Yi88Tv(),
       // WeiBoTu(),
