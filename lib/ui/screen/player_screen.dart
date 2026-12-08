@@ -404,8 +404,8 @@ class _PlayerScreenState extends State<PlayerScreen>
     if (hasError || _bestDanmakuSourceMatch == null) {
       return;
     }
-    var remainder = _episodeIndex.remainder(_episode.length);
-    if (remainder >= (_bestDanmakuSourceMatch?.episodes?.length ?? 0)) {
+   // var remainder = _episodeIndex.clamp(0, _episode.length - 1).toInt();
+    if (_episodeIndex >= (_bestDanmakuSourceMatch?.episodes?.length ?? 0)) {
       safeSetStateWrapper(() {
         _isDanmakuLoading = false;
         onComplete?.call(
@@ -415,7 +415,7 @@ class _PlayerScreenState extends State<PlayerScreen>
       return;
     }
     final danmu = await ApiService.logvar.fetchDanmakuSync(
-      _bestDanmakuSourceMatch!.episodes![remainder].episodeId!,
+      _bestDanmakuSourceMatch!.episodes![_episodeIndex].episodeId!,
       (e) {
         hasError = true;
         if (mounted) {

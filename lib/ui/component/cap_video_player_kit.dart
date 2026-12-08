@@ -87,6 +87,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
   Timer? _videoControlsTimer;
   Timer? _videoTimer;
   Timer? _danmuTimer;
+  Timer? _danmuControllerTimer;
   double _currentVolume = 0.0;
   double _lastVolumeBeforeMute = 1.0;
   double _currentBrightness = 0.0;
@@ -263,8 +264,9 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
   }
 
   /// 初始化弹幕定时器,用于填充弹幕
-  void _initTimerToDanmaku({bool updateStateEverySecond = false}) {
+  void _initTimerForDanmaku({bool updateStateEverySecond = false}) {
     _danmuTimer?.cancel();
+    _danmuControllerTimer?.cancel();
     _danmuController?.updateOption(
       DanmakuOption(
         area: widget.danmakuSetting.area,
@@ -276,7 +278,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
         massiveMode: widget.danmakuSetting.massiveMode,
       ),
     );
-    _danmuTimer = Timer.periodic(Duration(milliseconds: 100), (timer) {
+    _danmuTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       //请求焦点,以便键盘事件生效
       if (widget.enableAutoFocus &&
           (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
@@ -285,13 +287,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
       if (updateStateEverySecond) {
         safeSetStateWrapper(() {});
       }
-      if (_danmuController == null ||
-          widget.isLoading ||
-          !(widget.playerNotifier.value?.value.isPlaying ?? false) ||
-          (widget.playerNotifier.value?.value.isBuffering ?? true)) {
-        _danmuController?.pause();
-        return;
-      }
+     
       if (_danmakuItems.isEmpty) {
         _fillDanmaku();
       }
@@ -306,6 +302,15 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
           .forEach((item) {
             _danmuController?.addDanmaku(item);
           });
+    });
+    _danmakuOptionTimer = Timer.periodic(Duration(milliseconds: 200), (timer) {
+        if (_danmuController == null ||
+          widget.isLoading ||
+          !(widget.playerNotifier.value?.value.isPlaying ?? false) ||
+          (widget.playerNotifier.value?.value.isBuffering ?? true)) {
+        _danmuController?.pause();
+        return;
+      }
     });
   }
 
@@ -1111,7 +1116,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
   @override
   void initState() {
     _initListener();
-    _initTimerToDanmaku();
+    _initTimerForDanmaku();
     _dammaku = widget.dammaku;
     VolumeController.instance.showSystemUI = false;
     VolumeController.instance.getVolume().then((v) {
