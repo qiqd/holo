@@ -287,7 +287,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
       if (updateStateEverySecond) {
         safeSetStateWrapper(() {});
       }
-     
+
       if (_danmakuItems.isEmpty) {
         _fillDanmaku();
       }
@@ -304,7 +304,7 @@ class _CapVideoPlayerKitState extends State<CapVideoPlayerKit>
           });
     });
     _danmakuOptionTimer = Timer.periodic(Duration(milliseconds: 200), (timer) {
-        if (_danmuController == null ||
+      if (_danmuController == null ||
           widget.isLoading ||
           !(widget.playerNotifier.value?.value.isPlaying ?? false) ||
           (widget.playerNotifier.value?.value.isBuffering ?? true)) {
